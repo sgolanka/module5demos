@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 5.1: Classes, self & __repr__()</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f5f7fb;color:#1d2433}
+header{padding:14px 20px;background:#1f3a5f;color:#fff}
+header h1{margin:0;font-size:20px} header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.wrap{padding:14px 20px;max-width:1100px;margin:0 auto;display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #d7dde8;border-radius:10px;padding:12px}
+.card h2{font-size:13px;margin:0 0 8px;color:#1f3a5f;text-transform:uppercase;letter-spacing:.04em}
+pre{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.ln{display:block;padding:0 6px;border-radius:4px}
+.ln.on{background:#ffe9a8;font-weight:600}
+.ln.bad{background:#ffd6d6}
+button{font:inherit;padding:7px 12px;border:1px solid #9aa5b8;background:#fff;border-radius:6px;cursor:pointer;margin:2px}
+button:hover{background:#eef2f9}
+button.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.out{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:#0f172a;color:#d7f7d7;border-radius:8px;padding:10px;min-height:60px;white-space:pre-wrap}
+.out .err{color:#ff9b9b}
+.note{font-size:14px;line-height:1.5;margin:0;color:#334}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#eef2f9;color:#1f3a5f;margin:2px}
+.bar{height:16px;background:#e6eaf2;border-radius:8px;overflow:hidden}
+.bar div{height:100%;background:#3a8f5c;transition:width .3s}
+.log{max-height:160px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;border:1px solid #e4e8f0;border-radius:6px;padding:6px}
+.log div{padding:2px 4px;border-bottom:1px solid #eef1f6}
+.hint{font-size:12px;color:#556}
+</style></head><body>
+<header><h1>Module 5.1: Classes, self & __repr__()</h1><p>Interactive demo for Lesson 5.1 (replaces projector slides)</p></header>
+<div class="wrap">
+
+<div class="grid">
+<div class="card"><h2>1. Blueprint vs. Building</h2>
+<p class="note">The class <b>Dog</b> is the blueprint. Each call to <code>Dog(...)</code> builds a new object. Click to build one.</p>
+<p><button onclick="makeDog('Buddy',5)">my_dog = Dog("Buddy", 5)</button>
+<button onclick="makeDog('Lucy',3)">your_dog = Dog("Lucy", 3)</button></p>
+<pre id="cls"></pre>
+</div>
+<div class="card"><h2>2. Objects and self</h2>
+<p class="note">Click <b>bark</b> on one dog. Python passes that dog in as <code>self</code>, so <code>self.name</code> is that dog's name.</p>
+<div id="dogs"></div>
+<div class="out" id="out51">Nothing printed yet.</div>
+</div>
+</div>
+<div class="card"><h2>3. __repr__() Toggle</h2>
+<p class="note">Turn __repr__() on and off, then print an object. Without it, Python shows a memory address.</p>
+<p><button id="rep" class="on" onclick="toggleRepr()">__repr__ is ON</button>
+<button onclick="printDog()">print(my_dog)</button></p>
+<pre id="reprcode"></pre>
+<div class="out" id="reprout"></div>
+</div>
+<div class="card"><h2>4. Class Constant vs. Instance Variable</h2>
+<p class="note"><b>MAX_HEALTH</b> is shared by the class. <b>self.health</b> is unique to each Sprite. Click feed to see that each object keeps its own health.</p>
+<div id="sprites"></div>
+<p><button onclick="feedAll()">feed() both sprites</button></p>
+<div class="out" id="out54"></div>
+</div>
+
+</div>
+<script>
+
+var dogs = [];
+var reprOn = true;
+var MAX = 15;
+var spriteState = [{name:"Lucy",health:10},{name:"Charlie",health:10}];
+var CLS = ["class Dog:",
+"    def __init__(self, name, age):",
+"        self.name = name",
+"        self.age  = age",
+"",
+"    def bark(self):",
+"        print(f\"{self.name} says: Woof!\")",
+"",
+"    def __repr__(self):",
+"        return f\"Dog name='{self.name}', age={self.age}\""];
+function showClass(){
+  var hl = {1:1,2:1};
+  document.getElementById('cls').innerHTML = CLS.map(function(l,i){return '<span class="ln'+(i==1||i==2?' on':'')+'">'+esc(l)+'</span>';}).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function makeDog(n,a){ dogs.push({name:n,age:a}); renderDogs(); }
+function renderDogs(){
+  var d = document.getElementById('dogs');
+  if(!dogs.length){d.innerHTML='<p class="hint">No dogs yet. Build one above.</p>';return;}
+  d.innerHTML = dogs.map(function(x,i){return '<p><span class="tag">'+x.name+' (age '+x.age+')</span> <button onclick="bark('+i+')">bark</button></p>';}).join('');
+}
+function bark(i){
+  var x = dogs[i];
+  document.getElementById('out51').textContent = x.name + ' says: Woof!\n(inside bark(), self.name == "' + x.name + '")';
+}
+function toggleRepr(){
+  reprOn = !reprOn;
+  var b = document.getElementById('rep');
+  b.textContent = '__repr__ is ' + (reprOn?'ON':'OFF');
+  b.className = reprOn ? 'on' : '';
+  document.getElementById('reprcode').innerHTML = reprOn ?
+    '<span class="ln on">    def __repr__(self):</span><span class="ln">        return f"Dog name=\'{self.name}\', age={self.age}"</span>' :
+    '<span class="ln">    (no __repr__ method)</span>';
+}
+function printDog(){
+  var out = document.getElementById('reprout');
+  if(!dogs.length){ out.textContent = 'Build a dog first (step 1).'; return; }
+  var x = dogs[0];
+  out.textContent = reprOn ? "Dog name='"+x.name+"', age="+x.age : '<__main__.Dog object at 0x10f3a2d50>';
+}
+function renderSprites(){
+  document.getElementById('sprites').innerHTML = spriteState.map(function(s){
+    var pct = Math.round(s.health/MAX*100);
+    return '<p><b>'+s.name+'</b> health '+s.health+' / MAX_HEALTH '+MAX+'<div class="bar"><div style="width:'+pct+'%"></div></div></p>';
+  }).join('');
+}
+function feedAll(){
+  spriteState.forEach(function(s){ s.health = Math.min(MAX, s.health + (1+Math.floor(Math.random()*3))); });
+  renderSprites();
+  document.getElementById('out54').textContent = 'Each object got its own random feed. MAX_HEALTH (' + MAX + ') is the same for both.';
+}
+showClass(); renderDogs(); toggleRepr(); toggleRepr(); renderSprites();
+
+</script>
+</body></html>
