@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5.2: Finding and Fixing Bugs (Interactive Demo)</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f4f6fb; color: #1d2433; }
+  header { background: #1f3a68; color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0 0 4px 0; font-size: 22px; }
+  header p { margin: 0; opacity: 0.9; font-size: 14px; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  h2 { font-size: 18px; margin: 0 0 6px 0; color: #1f3a68; }
+  .predict { background: #fff7e0; border-left: 4px solid #e0a800; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+  pre { background: #1d2433; color: #e8edf7; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 10px 0; }
+  pre.setup { background: #2e3b55; }
+  .setuplabel { font-size: 13px; color: #6b7385; margin: 8px 0 0 0; }
+  button { background: #1f3a68; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 14px; cursor: pointer; margin: 4px 4px 4px 0; }
+  button:hover { background: #2c5190; }
+  button.alt { background: #6b7385; }
+  select, label { font-size: 14px; margin-right: 10px; }
+  .box { background: #eef2fa; border-radius: 6px; padding: 10px 12px; margin-top: 8px; font-family: Consolas, monospace; font-size: 14px; white-space: pre-wrap; min-height: 24px; }
+  .err { background: #fdecea; color: #b3261e; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-family: Consolas, monospace; font-size: 14px; min-height: 20px; }
+  .feedback { margin-top: 8px; font-size: 14px; min-height: 20px; }
+  .ok { color: #1e7b34; font-weight: bold; }
+  .bad { color: #b3261e; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+  td, th { border: 1px solid #d5dbe8; padding: 6px 8px; text-align: left; }
+  th { background: #eef2fa; }
+  .step { padding: 6px 8px; border-radius: 4px; font-family: Consolas, monospace; font-size: 14px; }
+  .step.current { background: #ffe9a8; font-weight: bold; }
+  .note { font-size: 14px; margin-top: 8px; }
+  .muted { color: #6b7385; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lesson 5.2: Finding and Fixing Bugs</h1>
+  <p>Interactive demo. Predict first, then use the controls to check your prediction.</p>
+</header>
+<main>
+
+<!-- PART 1 -->
+<section>
+  <h2>Part 1: Read the Error</h2>
+  <p class="muted">This code creates the sprite and calls the method:</p>
+  <pre class="setup">hero = Sprite("Hero", 2, 3)
+hero.move(1, 1)</pre>
+  <p class="muted">The move() method is below. Read the line the error points to before you press anything.</p>
+  <pre><span>class Sprite:
+    ...
+    def move(self, dx, dy):
+</span><span id="p1line">        self.x = slef.x + dx</span>
+        self.y = self.y + dy</pre>
+  <div class="predict"><strong>Predict:</strong> When you call hero.move(1, 1), does the program crash or give a wrong result? What kind of error is it?</div>
+  <label for="p1type">Error type:</label>
+  <select id="p1type">
+    <option value="">Choose one</option>
+    <option value="syntax">Syntax error (code will not start)</option>
+    <option value="runtime">Runtime error (code crashes while running)</option>
+    <option value="logic">Logic error (runs, but the result is wrong)</option>
+  </select>
+  <button onclick="checkType()">Check my answer</button>
+  <div class="feedback" id="p1fb"></div>
+  <div class="box" id="p1run">Press "Run move()" to see what happens. Start: Hero at (2, 3).</div>
+  <div class="err" id="p1msg"></div>
+  <button onclick="runMove()">Run move()</button>
+  <button class="alt" onclick="fixMove()" id="p1btn">Fix the typo</button>
+</section>
+
+<!-- PART 2 -->
+<section>
+  <h2>Part 2: The Health Cap in feed()</h2>
+  <p class="muted">This code creates Lucy and feeds her twice. Each feed uses the roll chosen below.</p>
+  <pre class="setup">lucy = Sprite("Lucy", 0, 0)   # health starts at 10
+lucy.feed()                  # roll 3: health 13
+lucy.feed()                  # roll 3: health 16 (over MAX_HEALTH)</pre>
+  <p class="muted">The feed() method adds the roll, then caps health at MAX_HEALTH (15). The log shows each step. The assert checks the rule.</p>
+  <pre><span>def feed(self):
+    self.health += random.randint(1, 3)
+    logging.debug(f"{self.name} health before checking MAX_HEALTH: {self.health}")
+    if self.health &gt; Sprite.MAX_HEALTH:
+        </span><span id="p2buggy">self.health == Sprite.MAX_HEALTH   # bug: == compares, it does not assign</span>
+        <span id="p2fixed"># self.health = Sprite.MAX_HEALTH   # fix: = assigns the cap</span>
+    assert self.health &lt;= Sprite.MAX_HEALTH, "health exceeds MAX_HEALTH!"</pre>
+  <div class="predict"><strong>Predict:</strong> Lucy starts at 10 health and is fed a roll of 3 twice. What should her health be after the second feed? What happens to the log?</div>
+  <label><input type="checkbox" id="bug2" checked onchange="resetP2()"> Use the buggy line (==)</label>
+  <label for="roll">Roll:</label>
+  <select id="roll" onchange="resetP2()">
+    <option>1</option><option>2</option><option selected>3</option>
+  </select>
+  <button onclick="feed()">Feed Lucy</button>
+  <button class="alt" onclick="resetP2()">Reset</button>
+  <p class="note">Lucy's health: <strong id="hp">10</strong> (MAX_HEALTH = 15)</p>
+  <div class="box" id="log">(no log yet)</div>
+  <div class="err" id="p2err"></div>
+</section>
+
+<!-- PART 3 -->
+<section>
+  <h2>Part 3: Step Through attack()</h2>
+  <p class="muted">This code creates the two sprites. The strength values match the defaults below.</p>
+  <pre class="setup">nancy = Sprite("Nancy", 0, 0)
+nancy.strength = 15
+orc = Sprite("Orc", 5, 5)
+orc.strength = 8
+nancy.attack(orc)</pre>
+  <p class="muted">This is a debugger-style walkthrough. Press Next step to run one line at a time and watch the variables.</p>
+  <pre><span>def attack(self, victim):
+    </span><span id="l1">if self.strength <span id="p3op">&lt;</span> victim.strength:</span>
+        <span id="l2">damage = random.randint(0, 15)   # if branch</span>
+    else:
+        <span id="l3">damage = random.randint(0, 5)    # else branch</span>
+    victim.take_hit(damage)</pre>
+  <div class="predict"><strong>Predict:</strong> Nancy has strength 15 and the Orc has strength 8. Which damage range should Nancy get? Which range will the code use?</div>
+  <label for="att">Attacker strength:</label>
+  <input type="number" id="att" value="15" min="1" max="20" style="width:60px" oninput="resetP3()">
+  <label for="vic">Victim strength:</label>
+  <input type="number" id="vic" value="8" min="1" max="20" style="width:60px" oninput="resetP3()">
+  <label><input type="checkbox" id="bug3" checked onchange="resetP3()"> Use the buggy comparison (&lt;)</label>
+  <br>
+  <button onclick="nextStep()">Next step</button>
+  <button class="alt" onclick="resetP3()">Reset</button>
+  <div id="steps"></div>
+  <table>
+    <tr><th>Variable</th><th>Value</th></tr>
+    <tr><td>condition</td><td id="v-cond">not run yet</td></tr>
+    <tr><td>damage range</td><td id="v-range">not run yet</td></tr>
+  </table>
+  <div class="note" id="p3note"></div>
+</section>
+
+</main>
+<script>
+// ---------- Part 1 ----------
+var MAX = 15;
+var p1Fixed = false;
+var p1Bug = "        self.x = slef.x + dx";
+var p1Fix = "        self.x = self.x + dx";
+
+function checkType() {
+  var v = document.getElementById("p1type").value;
+  var fb = document.getElementById("p1fb");
+  if (v === "") { fb.innerHTML = "Choose an answer first."; return; }
+  if (v === "runtime") {
+    fb.innerHTML = "<span class='ok'>Correct.</span> The program starts, then crashes when move() runs. That is a runtime error.";
+  } else {
+    fb.innerHTML = "<span class='bad'>Not quite.</span> The program starts, so it is not a syntax error. It crashes when move() runs, which is a runtime error.";
+  }
+}
+
+function runMove() {
+  var run = document.getElementById("p1run");
+  var msg = document.getElementById("p1msg");
+  if (p1Fixed) {
+    run.textContent = "hero.move(1, 1) finished. Hero is now at (3, 4).";
+    msg.textContent = "";
+  } else {
+    run.textContent = "hero.move(1, 1) started...";
+    msg.textContent = "NameError: name 'slef' is not defined";
+  }
+}
+
+function fixMove() {
+  p1Fixed = !p1Fixed;
+  document.getElementById("p1line").textContent = p1Fixed ? p1Fix : p1Bug;
+  document.getElementById("p1btn").textContent = p1Fixed ? "Put the typo back" : "Fix the typo";
+  document.getElementById("p1run").textContent = "Press \"Run move()\" to see what happens. Start: Hero at (2, 3).";
+  document.getElementById("p1msg").textContent = "";
+}
+
+// ---------- Part 2 ----------
+var health = 10;
+var logLines = [];
+
+function syncP2Code() {
+  var buggy = document.getElementById("bug2").checked;
+  document.getElementById("p2buggy").textContent = (buggy ? "" : "# ") + "self.health == Sprite.MAX_HEALTH   # bug: == compares, it does not assign";
+  document.getElementById("p2fixed").textContent = (buggy ? "# " : "") + "self.health = Sprite.MAX_HEALTH   # fix: = assigns the cap";
+}
+
+function renderP2() {
+  syncP2Code();
+  document.getElementById("hp").textContent = health;
+  document.getElementById("log").textContent = logLines.length ? logLines.join("\n") : "(no log yet)";
+}
+
+function feed() {
+  var roll = parseInt(document.getElementById("roll").value, 10);
+  var buggy = document.getElementById("bug2").checked;
+  var err = "";
+  health = health + roll;
+  logLines.push("Lucy health before checking MAX_HEALTH: " + health);
+  if (health > MAX) {
+    if (buggy) {
+      logLines.push("  cap line ran: == only compares, so health stays " + health);
+    } else {
+      health = MAX;
+      logLines.push("  cap line ran: health set to " + MAX);
+    }
+  } else {
+    logLines.push("  cap not needed: " + health + " is at or below " + MAX);
+  }
+  logLines.push("  health now " + health);
+  if (health > MAX) {
+    err = "AssertionError: Lucy health " + health + " exceeds MAX_HEALTH " + MAX + "! (In Python, this stops the program.)";
+  }
+  document.getElementById("p2err").textContent = err;
+  renderP2();
+}
+
+function resetP2() {
+  health = 10;
+  logLines = [];
+  document.getElementById("p2err").textContent = "";
+  renderP2();
+}
+
+// ---------- Part 3 ----------
+var stepIdx = 0;
+
+function renderP3() {
+  var att = parseInt(document.getElementById("att").value, 10) || 0;
+  var vic = parseInt(document.getElementById("vic").value, 10) || 0;
+  var buggy = document.getElementById("bug3").checked;
+  var cond = buggy ? (att < vic) : (att > vic);
+  var op = buggy ? "<" : ">";
+  document.getElementById("p3op").textContent = op;
+  var range = cond ? "0 to 15" : "0 to 5";
+  var lines = [
+    "if self.strength " + op + " victim.strength:",
+    cond ? "damage = random.randint(0, 15)" : "damage = random.randint(0, 5)",
+    "victim.take_hit(damage)"
+  ];
+  var html = "";
+  for (var i = 0; i < lines.length; i++) {
+    var done = i < stepIdx;
+    var cls = (i === stepIdx - 1) ? "step current" : "step";
+    html += "<div class='" + cls + "'>" + (i + 1) + ". " + lines[i] + (done ? "" : "") + "</div>";
+  }
+  document.getElementById("steps").innerHTML = html;
+
+  var condText = "not run yet";
+  var rangeText = "not run yet";
+  var note = "Press Next step to run the first line. Values: self.strength = " + att + ", victim.strength = " + vic + ".";
+  if (stepIdx >= 1) {
+    condText = (buggy ? "self.strength < victim.strength" : "self.strength > victim.strength") + " is " + cond;
+    note = "The condition is " + cond + ".";
+  }
+  if (stepIdx >= 2) {
+    rangeText = range;
+    note = "The " + (cond ? "if" : "else") + " branch ran, so damage is random from " + range + ".";
+  }
+  if (stepIdx >= 3) {
+    note = "victim.take_hit(damage) lowers the Orc's health by that damage." +
+      (buggy && att > vic ? " Bug: the stronger attacker (" + att + ") got the small range, 0 to 5." : " The stronger attacker gets the large range, 0 to 15.");
+  }
+  document.getElementById("v-cond").textContent = condText;
+  document.getElementById("v-range").textContent = rangeText;
+  document.getElementById("p3note").textContent = note;
+}
+
+function nextStep() {
+  if (stepIdx < 3) { stepIdx++; }
+  renderP3();
+}
+
+function resetP3() {
+  stepIdx = 0;
+  renderP3();
+}
+
+renderP2();
+renderP3();
+</script>
+</body>
+</html>
