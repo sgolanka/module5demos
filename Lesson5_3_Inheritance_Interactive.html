@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5.3: Inheritance (Interactive Demo)</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#fdf8ee;color:#1f2933;margin:0}
+header{background:#111;color:#fff;padding:20px 28px;border-bottom:6px solid #3cb371}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0;color:#cfe9dc;font-size:16px}
+main{max-width:900px;margin:0 auto;padding:20px}
+section{background:#fff;border:2px solid #0f766e;border-radius:10px;padding:16px 20px;margin-bottom:20px}
+h2{color:#0f766e;margin-top:0;font-size:22px}
+pre{background:#1f2933;color:#f5f5f5;padding:12px;border-radius:8px;font-size:15px;line-height:1.45;overflow-x:auto;white-space:pre}
+.out{background:#eef7f3;border-left:5px solid #3cb371;padding:10px 12px;border-radius:6px;font-family:Consolas,monospace;font-size:16px;white-space:pre-wrap;min-height:24px;margin-top:10px}
+.err{background:#fdecec;border-left:5px solid #c0392b;color:#7b1f1f}
+.log{background:#f4f4f4;border-left:5px solid #888;font-size:14px}
+button{background:#0f766e;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-size:16px;cursor:pointer;margin:8px 8px 0 0}
+button:hover{background:#0b5d57}
+label.opt{font-size:16px;display:block;margin:10px 0}
+input[type=number]{font-size:16px;padding:6px;width:90px}
+.q{font-size:17px;font-weight:bold;margin:12px 0 0}
+.note{color:#555;font-size:15px}
+.tag{display:inline-block;background:#0f766e;color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lesson 5.3: Inheritance</h1>
+  <p>Subclasses, super().__init__(), and overriding methods. Predict first, then use the controls to check your prediction.</p>
+</header>
+<main>
+
+<!-- PART 1 -->
+<section>
+  <h2><span class="tag">Part 1</span>Make a Subclass</h2>
+  <p class="note">A subclass gets everything from its parent class. Here, GoodGuy is a Sprite with no changes.</p>
+<pre id="p1code"></pre>
+  <p class="q">Predict: if GoodGuy's body is only <code>pass</code>, can it still have a name, health, and an attack() method?</p>
+  <button onclick="runPart1()">Run</button>
+  <div id="p1out" class="out">Click Run to see the result.</div>
+</section>
+
+<!-- PART 2 -->
+<section>
+  <h2><span class="tag">Part 2</span>Call super().__init__()</h2>
+  <p class="note">If a subclass writes its own __init__, it must set up the parent's attributes too. Use the checkbox to include or leave out the super() line.</p>
+  <label class="opt"><input type="checkbox" id="sup" checked onchange="showPart2Code()"> Include super().__init__(name, health, strength)</label>
+<pre id="p2code"></pre>
+  <p class="q">Predict: with the line left out, will <code>gg.name</code> work?</p>
+  <button onclick="runPart2()">Run</button>
+  <div id="p2out" class="out">Click Run to see the result.</div>
+</section>
+
+<!-- PART 3 -->
+<section>
+  <h2><span class="tag">Part 3</span>Override attack()</h2>
+  <p class="note">BadGuy writes its own attack(). The same strength does more damage. Use the checkbox to switch between BadGuy's attack() and the attack() it inherits from Sprite.</p>
+  <label class="opt"><input type="checkbox" id="ovr" checked onchange="showPart3Code()"> Use BadGuy's attack() (override)</label>
+<pre id="p3code"></pre>
+  <p class="q">Predict: the Orc (strength 3) attacks the Knight (health 10). What is the Knight's health after one attack?</p>
+  <label class="opt">Your prediction: <input type="number" id="pred" min="0" max="20"></label>
+  <button onclick="runPart3()">Run the attack</button>
+  <button onclick="checkPrediction()">Check my prediction</button>
+  <div id="p3out" class="out">Click Run the attack to see the result.</div>
+  <div id="p3check" class="out" style="display:none"></div>
+  <p class="q">Debug log</p>
+  <div id="p3log" class="out log">(no log lines yet)</div>
+</section>
+
+<!-- RECAP -->
+<section>
+  <h2>Recap</h2>
+  <ul>
+    <li><b>Inheritance:</b> <code>class GoodGuy(Sprite):</code> gives GoodGuy every attribute and method of Sprite.</li>
+    <li><b>super().__init__():</b> a subclass with its own __init__ calls the parent's __init__ so the parent's attributes are set.</li>
+    <li><b>Overriding:</b> a subclass defines a method with the same name to change its behavior. Python uses the subclass version.</li>
+    <li><b>Logging:</b> overridden methods write their own debug log lines, just like the Sprite methods.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+// Python code shown to students (the page shows the expected output for each state)
+const BASE = [
+"class Sprite:",
+"    MAX_HEALTH = 15",
+"",
+"    def __init__(self, name, health, strength):",
+"        self.name = name",
+"        self.health = health",
+"        self.strength = strength",
+"",
+"    def attack(self, target):",
+"        target.health -= self.strength",
+"        logging.debug(f\"attack: {self.name} hit {target.name}, health now {target.health}\")"
+].join("\n");
+
+let logLines = [];
+function addLog(msg){ logLines.push("DEBUG: " + msg); }
+
+function setOut(id, text, isErr){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "out" + (isErr ? " err" : "");
+}
+
+// JS classes mirror the Python classes so the outputs match the code.
+class Sprite {
+  constructor(name, health, strength){
+    this.name = name; this.health = health; this.strength = strength;
+  }
+  attack(target){
+    target.health -= this.strength;
+    addLog("attack: " + this.name + " hit " + target.name + ", health now " + target.health);
+  }
+}
+class GoodGuy extends Sprite {}
+class BadGuy extends Sprite {
+  attack(target){
+    const damage = this.strength * 2;
+    target.health -= damage;
+    addLog("BadGuy.attack: " + this.name + " hit " + target.name + " for " + damage + ", health now " + target.health);
+  }
+}
+
+// PART 1
+document.getElementById("p1code").textContent =
+  BASE + "\n\nclass GoodGuy(Sprite):\n    pass\n\ngg = GoodGuy(\"Knight\", 10, 4)";
+function runPart1(){
+  const g = new GoodGuy("Knight", 10, 4);
+  const hasAttack = typeof g.attack === "function";
+  setOut("p1out",
+    "name: " + g.name + "\n" +
+    "health: " + g.health + "\n" +
+    "strength: " + g.strength + "\n" +
+    "has attack() inherited from Sprite: " + (hasAttack ? "yes" : "no"));
+}
+
+// PART 2
+function part2Code(on){
+  const init = on
+    ? "        super().__init__(name, health, strength)"
+    : "        # super().__init__(name, health, strength)";
+  return BASE + "\n\nclass GoodGuy(Sprite):\n" +
+    "    def __init__(self, name, health, strength):\n" +
+    init + "\n" +
+    "        self.shield = 2\n\ngg = GoodGuy(\"Knight\", 10, 4)";
+}
+function showPart2Code(){
+  document.getElementById("p2code").textContent =
+    part2Code(document.getElementById("sup").checked);
+}
+function runPart2(){
+  if (document.getElementById("sup").checked){
+    setOut("p2out",
+      "shield: 2\n" +
+      "name: Knight\n" +
+      "health: 10\n" +
+      "strength: 4");
+  } else {
+    setOut("p2out",
+      "AttributeError: 'GoodGuy' object has no attribute 'name'\n" +
+      "(GoodGuy's __init__ never set name, health, or strength.)", true);
+  }
+}
+
+// PART 3
+function part3Code(on){
+  const lines = on ? [
+    "class BadGuy(Sprite):",
+    "    def attack(self, target):",
+    "        \"\"\"Overrides Sprite.attack(). Same job, but BadGuy deals double damage (strength x 2).\"\"\"",
+    "        damage = self.strength * 2",
+    "        target.health -= damage",
+    "        logging.debug(f\"BadGuy.attack: {self.name} hit {target.name} for {damage}, health now {target.health}\")"
+  ] : [
+    "class BadGuy(Sprite):",
+    "    # def attack(self, target):",
+    "    #     damage = self.strength * 2",
+    "    #     target.health -= damage",
+    "    #     logging.debug(...)",
+    "    pass  # uses Sprite.attack()"
+  ];
+  return BASE + "\n\n" + lines.join("\n");
+}
+function showPart3Code(){
+  document.getElementById("p3code").textContent =
+    part3Code(document.getElementById("ovr").checked);
+}
+function knightAfterAttack(){
+  return document.getElementById("ovr").checked ? 4 : 7;
+}
+function runPart3(){
+  logLines = [];
+  const on = document.getElementById("ovr").checked;
+  const knight = new Sprite("Knight", 10, 4);
+  const orc = new BadGuy("Orc", 12, 3);
+  if (on){
+    orc.attack(knight);
+  } else {
+    Sprite.prototype.attack.call(orc, knight);
+  }
+  setOut("p3out",
+    "Orc attacks Knight.\n" +
+    "Knight health: 10 -> " + knight.health + "\n" +
+    (on ? "BadGuy's attack() does strength x 2 = 6 damage."
+        : "Sprite's attack() does strength = 3 damage."));
+  document.getElementById("p3log").textContent =
+    logLines.length ? logLines.join("\n") : "(no log lines)";
+  document.getElementById("p3check").style.display = "none";
+}
+function checkPrediction(){
+  const v = document.getElementById("pred").value;
+  const box = document.getElementById("p3check");
+  box.style.display = "block";
+  const actual = knightAfterAttack();
+  if (v === ""){
+    box.className = "out";
+    box.textContent = "Type your prediction first.";
+  } else if (Number(v) === actual){
+    box.className = "out";
+    box.textContent = "Correct! The Knight's health is " + actual + ".";
+  } else {
+    box.className = "out err";
+    box.textContent = "Not yet. Check the damage: " +
+      (document.getElementById("ovr").checked
+        ? "BadGuy's attack() uses strength x 2."
+        : "the inherited Sprite attack() uses strength only.");
+  }
+}
+
+showPart2Code();
+showPart3Code();
+</script>
+</body>
+</html>
